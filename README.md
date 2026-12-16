@@ -16,11 +16,12 @@ the free-shipping weight and length (named in `mmfreeshipping/attr_code/*`) from
 the default-scope product. The provider makes the sync hash these at default
 scope, so a change there is sent even when a store view has its own value, and
 a weight or length change is sent although neither attribute is searchable or
-filterable.
+filterable. Where `mmprices/general/use_default_store_price` is on it adds the
+special price, which the helper then reads from the website's default store view.
 
 `PriceSettings` names the settings the price helper applies to every product
-(coefficients, tax deduct, rounding, attribute set prices, shipping rates). The
-extension's nightly catalog check sends a whole store view when one changes.
+(coefficients, tax deduct, rounding, attribute set prices, shipping rates, and the
+tax rate at the shipping origin with the store view's country). The extension's nightly catalog check sends a whole store view when one changes.
 
 Needs extension 2.4 or newer. `PriceInputAttributeProvider` changes the stored
 hash of every product, so right after installing it run

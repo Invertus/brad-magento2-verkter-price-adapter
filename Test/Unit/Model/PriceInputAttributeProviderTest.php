@@ -22,11 +22,13 @@ class PriceInputAttributeProviderTest extends TestCase
         $this->provider = new PriceInputAttributeProvider($this->scopeConfig);
     }
 
-    public function testReturnsPriceTaxClassAndTheConfiguredWeightAndLengthOfTheStore(): void
+    public function testReturnsPriceTaxClassAndTheConfiguredWeightAndLengthOfTheDefaultScope(): void
     {
         $this->scopeConfig->method('getValue')->willReturnMap([
-            ['mmfreeshipping/attr_code/weight', ScopeInterface::SCOPE_STORES, 3, 'net_weight'],
-            ['mmfreeshipping/attr_code/length', ScopeInterface::SCOPE_STORES, 3, '211ed48136080d335044b25ff97c26'],
+            ['mmfreeshipping/attr_code/weight', 'default', null, 'net_weight'],
+            ['mmfreeshipping/attr_code/length', 'default', null, '211ed48136080d335044b25ff97c26'],
+            // The shipping rate helper does not look at a store view's own setting.
+            ['mmfreeshipping/attr_code/weight', ScopeInterface::SCOPE_STORES, 3, 'other_weight'],
         ]);
 
         $this->assertSame(
@@ -40,5 +42,16 @@ class PriceInputAttributeProviderTest extends TestCase
         $this->scopeConfig->method('getValue')->willReturn(null);
 
         $this->assertSame(['price', 'tax_class_id', 'weight'], $this->provider->getAttributeCodes(3));
+    }
+
+    public function testTheSpecialPriceCountsWhereTheDefaultStoreViewsIsUsed(): void
+    {
+        $this->scopeConfig->method('isSetFlag')->willReturnCallback(
+            static fn (string $path, string $scope, int $storeId): bool =>
+                [$path, $scope, $storeId] === ['mmprices/general/use_default_store_price', ScopeInterface::SCOPE_STORES, 3]
+        );
+
+        $this->assertContains('special_price', $this->provider->getAttributeCodes(3));
+        $this->assertNotContains('special_price', $this->provider->getAttributeCodes(4));
     }
 }
