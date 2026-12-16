@@ -9,7 +9,7 @@
         "magento/framework": "*",
         "magento/module-catalog": "*",
         "magento/module-store": "*",
-        "bradsearch/magento-extension": "*"
+        "bradsearch/magento-extension": "^2.4"
     },
     "require-dev": {
         "captainhook/captainhook": "^5.22",

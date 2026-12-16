@@ -3,4 +3,17 @@
         xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
     <preference for="BradSearch\SearchGraphQl\Api\PriceCalculatorInterface"
                 type="Magenmagic\BradSearchPrice\Model\MagenmagicPriceCalculator"/>
+
+    <!-- Verkter's price helper with the preloaded products, for BradSearch only. The storefront's helper is unchanged. -->
+    <virtualType name="Magenmagic\BradSearchPrice\Helper\PreloadedPrice"
+                 type="Magenmagic\ProductPrices\Helper\Price">
+        <arguments>
+            <argument name="defaultProductProvider" xsi:type="object">Magenmagic\BradSearchPrice\Model\PreloadedDefaultProductProvider</argument>
+        </arguments>
+    </virtualType>
+    <type name="Magenmagic\BradSearchPrice\Model\MagenmagicPriceCalculator">
+        <arguments>
+            <argument name="helper" xsi:type="object">Magenmagic\BradSearchPrice\Helper\PreloadedPrice</argument>
+        </arguments>
+    </type>
 </config>
