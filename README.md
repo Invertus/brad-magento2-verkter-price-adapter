@@ -24,6 +24,12 @@ than the storefront shows.
 
 Needs `bradsearch/magento-extension` 2.4 or newer (`PricePreloaderInterface`).
 
+Before installing, check that the shop runs the October 2026 version of
+`Magenmagic_ProductPrices` and `Magenmagic_FreeShipping`: its
+`DefaultProductProvider` reads a product collection. The older version loads the
+whole product, weight included, so a shipping markup by weight would come out
+wrong here.
+
 ## Why this exists as its own package
 
 The bridge is client-specific (it depends on Verkter's `Magenmagic_ProductPrices`),
