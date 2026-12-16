@@ -10,6 +10,23 @@ This guarantees that the `calculated_price` BradSearch indexes is the same value
 the storefront returns from the `productPrice` GraphQL query — including country
 scope, currency, special prices, and tax handling.
 
+It also registers `PriceInputAttributeProvider` on the extension's real-time
+sync `ChangeFilter`. The price helper reads the regular price, the tax class and
+the free-shipping weight and length (named in `mmfreeshipping/attr_code/*`) from
+the default-scope product. The provider makes the sync hash these at default
+scope, so a change there is sent even when a store view has its own value, and
+a weight or length change is sent although neither attribute is searchable or
+filterable.
+
+`PriceSettings` names the settings the price helper applies to every product
+(coefficients, tax deduct, rounding, attribute set prices, shipping rates). The
+extension's nightly catalog check sends a whole store view when one changes.
+
+Needs extension 2.4 or newer. `PriceInputAttributeProvider` changes the stored
+hash of every product, so right after installing it run
+`bin/magento bradsearch:catalog-check:baseline` and then a full sync. Without
+that, real-time sync sends every product it next sees once more.
+
 ## Why this exists as its own package
 
 The bridge is client-specific (it depends on Verkter's `Magenmagic_ProductPrices`),
