@@ -28,6 +28,26 @@ hash of every product, so right after installing it run
 `bin/magento bradsearch:catalog-check:baseline` and then a full sync. Without
 that, real-time sync sends every product it next sees once more.
 
+## Loading a page of products at once
+
+For a product with no special price, Verkter's helper also reads the
+default-scope product, and Verkter's `DefaultProductProvider` loads those one at
+a time. `PreloadedDefaultProductProvider` loads them for the whole page in one
+collection. It is wired only into the helper BradSearch uses (`etc/di.xml`); the
+storefront is unchanged.
+
+It copies the attribute list of `DefaultProductProvider` as of October 2026. If
+that list changes, change it here too, or BradSearch indexes a different price
+than the storefront shows.
+
+Needs `bradsearch/magento-extension` 2.4 or newer (`PricePreloaderInterface`).
+
+Before installing, check that the shop runs the October 2026 version of
+`Magenmagic_ProductPrices` and `Magenmagic_FreeShipping`: its
+`DefaultProductProvider` reads a product collection. The older version loads the
+whole product, weight included, so a shipping markup by weight would come out
+wrong here.
+
 ## Why this exists as its own package
 
 The bridge is client-specific (it depends on Verkter's `Magenmagic_ProductPrices`),

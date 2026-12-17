@@ -5,6 +5,7 @@ namespace Magenmagic\BradSearchPrice\Test\Unit\Model;
 
 use BradSearch\SearchGraphQl\Model\Data\CalculatedPrice;
 use Magenmagic\BradSearchPrice\Model\MagenmagicPriceCalculator;
+use Magenmagic\BradSearchPrice\Model\PreloadedDefaultProductProvider;
 use Magenmagic\ProductPrices\Helper\Price as MagenmagicPriceHelper;
 use Magento\Catalog\Api\Data\ProductInterface;
 use Magento\Framework\App\Config\ScopeConfigInterface;
@@ -25,6 +26,9 @@ class MagenmagicPriceCalculatorTest extends TestCase
     /** @var StoreManagerInterface&MockObject */
     private $storeManager;
 
+    /** @var PreloadedDefaultProductProvider&MockObject */
+    private $defaultProducts;
+
     private MagenmagicPriceCalculator $calculator;
 
     protected function setUp(): void
@@ -32,12 +36,22 @@ class MagenmagicPriceCalculatorTest extends TestCase
         $this->helper = $this->createMock(MagenmagicPriceHelper::class);
         $this->scopeConfig = $this->createMock(ScopeConfigInterface::class);
         $this->storeManager = $this->createMock(StoreManagerInterface::class);
+        $this->defaultProducts = $this->createMock(PreloadedDefaultProductProvider::class);
 
         $this->calculator = new MagenmagicPriceCalculator(
             $this->helper,
             $this->scopeConfig,
-            $this->storeManager
+            $this->storeManager,
+            $this->defaultProducts
         );
+    }
+
+    public function testPreloadLoadsTheDefaultScopeProductsOfThePage(): void
+    {
+        $products = [$this->createMock(ProductInterface::class)];
+        $this->defaultProducts->expects(self::once())->method('preload')->with($products);
+
+        $this->calculator->preload($products, 4);
     }
 
     public function testCalculateMapsHelperOutputToCalculatedPrice(): void
