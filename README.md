@@ -58,6 +58,9 @@ inside `app/code/Magenmagic/` — hides this coupling from IDE refactor tools.
 
 ## Installation
 
+Release and install it together with `bradsearch/magento-extension` 2.4.0 or after it, never before: it requires
+extension ^2.4. BradSearch's release with durable live sync (BRD-1580) goes first, then the extension, then this package.
+
 Add the private composer registry to the consumer `composer.json` (already
 configured in Verkter) and require the package:
 
