@@ -5,6 +5,7 @@ namespace Magenmagic\BradSearchPrice\Model;
 
 use BradSearch\SearchGraphQl\Api\Data\CalculatedPriceInterface;
 use BradSearch\SearchGraphQl\Api\PriceCalculatorInterface;
+use BradSearch\SearchGraphQl\Api\PricePreloaderInterface;
 use BradSearch\SearchGraphQl\Model\Data\CalculatedPrice;
 use BradSearch\SearchGraphQl\Model\Data\Money;
 use BradSearch\SearchGraphQl\Model\Data\PriceTuple;
@@ -20,20 +21,31 @@ use Magento\Store\Model\StoreManagerInterface;
  *
  * This guarantees BradSearch's `calculated_price` matches what customers see.
  */
-class MagenmagicPriceCalculator implements PriceCalculatorInterface
+class MagenmagicPriceCalculator implements PriceCalculatorInterface, PricePreloaderInterface
 {
     private MagenmagicPriceHelper $helper;
     private ScopeConfigInterface $scopeConfig;
     private StoreManagerInterface $storeManager;
+    private PreloadedDefaultProductProvider $defaultProducts;
 
     public function __construct(
         MagenmagicPriceHelper $helper,
         ScopeConfigInterface $scopeConfig,
-        StoreManagerInterface $storeManager
+        StoreManagerInterface $storeManager,
+        PreloadedDefaultProductProvider $defaultProducts
     ) {
         $this->helper = $helper;
         $this->scopeConfig = $scopeConfig;
         $this->storeManager = $storeManager;
+        $this->defaultProducts = $defaultProducts;
+    }
+
+    /**
+     * @param ProductInterface[] $products
+     */
+    public function preload(array $products, int $storeId): void
+    {
+        $this->defaultProducts->preload($products);
     }
 
     public function calculate(ProductInterface $product, int $storeId): ?CalculatedPriceInterface
