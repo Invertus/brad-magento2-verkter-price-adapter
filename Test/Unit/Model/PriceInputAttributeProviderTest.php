@@ -37,11 +37,11 @@ class PriceInputAttributeProviderTest extends TestCase
         );
     }
 
-    public function testFallsBackToWeightAndNoLengthLikeTheShippingRateHelper(): void
+    public function testLeavesOutWeightAndLengthWhenTheyAreNotConfigured(): void
     {
         $this->scopeConfig->method('getValue')->willReturn(null);
 
-        $this->assertSame(['price', 'tax_class_id', 'weight'], $this->provider->getAttributeCodes(3));
+        $this->assertSame(['price', 'tax_class_id'], $this->provider->getAttributeCodes(3));
     }
 
     public function testTheSpecialPriceCountsWhereTheDefaultStoreViewsIsUsed(): void

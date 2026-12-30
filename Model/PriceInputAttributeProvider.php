@@ -14,7 +14,7 @@ use Magento\Store\Model\ScopeInterface;
  * the product loaded at store 0, and adds a free-shipping markup computed from its weight and
  * length (Magenmagic\FreeShipping\Helper\Rate). Real-time sync hashes these at default scope, so
  * a change there is sent even when a store view has its own value. The weight and length config
- * paths and fallbacks mirror Rate::getProductWeight() and Rate::getProductLength().
+ * paths are the ones Rate::getProductWeight() and Rate::getProductLength() read.
  */
 class PriceInputAttributeProvider implements ProductHashAttributeProviderInterface
 {
@@ -38,7 +38,11 @@ class PriceInputAttributeProvider implements ProductHashAttributeProviderInterfa
         $weight = (string)$this->scopeConfig->getValue(self::CONFIG_WEIGHT_ATTRIBUTE);
         $length = (string)$this->scopeConfig->getValue(self::CONFIG_LENGTH_ATTRIBUTE);
 
-        $codes = ['price', 'tax_class_id', $weight !== '' ? $weight : 'weight'];
+        $codes = ['price', 'tax_class_id'];
+        // Without a configured code the default-scope product is loaded without a weight, so it cannot move the price.
+        if ($weight !== '') {
+            $codes[] = $weight;
+        }
         if ($length !== '') {
             $codes[] = $length;
         }
