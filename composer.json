@@ -9,7 +9,7 @@
         "magento/framework": "*",
         "magento/module-catalog": "*",
         "magento/module-store": "*",
-        "bradsearch/magento-extension": "*"
+        "bradsearch/magento-extension": "dev-releases/2027.01"
     },
     "require-dev": {
         "captainhook/captainhook": "^5.22",
